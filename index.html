@@ -1,0 +1,1395 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Serif+Display&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d12;
+    --surface: #16161f;
+    --surface2: #1e1e2a;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --accent: #c8a8ff;
+    --accent2: #8b6fd4;
+    --accent-glow: rgba(200,168,255,0.15);
+    --text: #f0eeff;
+    --text2: #a09cc0;
+    --text3: #6b6890;
+    --success: #6fcf97;
+    --warning: #f2c94c;
+    --danger: #eb5757;
+    --info: #56ccf2;
+  }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── HOME SCREEN ── */
+  #screen-home {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(139,111,212,0.2) 0%, transparent 60%);
+  }
+  .home-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #c8a8ff, #8b6fd4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .home-sub {
+    color: var(--text3);
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .home-cards {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 480px;
+  }
+  .home-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 28px 32px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 180px;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-glow);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .home-card:hover::before { opacity: 1; }
+  .home-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .home-card:active { transform: translateY(0) scale(0.98); border-color: var(--accent); background: rgba(200,168,255,0.08); }
+  .home-card-icon { font-size: 28px; margin-bottom: 10px; }
+  .home-card-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .home-card-desc { font-size: 12px; color: var(--text3); }
+
+  /* ── FORM SCREEN ── */
+  #screen-form {
+    padding: 0;
+  }
+  .form-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .form-header-back {
+    background: none;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text2);
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .form-header-back:hover { border-color: var(--accent); color: var(--accent); }
+  .form-header-back:active { background: rgba(200,168,255,0.12); border-color: var(--accent); color: var(--accent); }
+  .form-header-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .form-progress {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+  }
+  .progress-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border2);
+    transition: all 0.2s;
+  }
+  .progress-dot.active { background: var(--accent); width: 18px; border-radius: 3px; }
+  .progress-dot.done { background: var(--success); }
+
+  .form-body {
+    flex: 1;
+    padding: 32px 24px;
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .form-step { display: none; }
+  .form-step.active { display: block; }
+
+  .step-title {
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .step-hint {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .field-block { margin-bottom: 20px; }
+
+  select, input[type="text"], input[type="email"], textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: #1e1e2a; }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    pointer-events: none;
+    font-size: 12px;
+  }
+
+  /* Radio cards */
+  .radio-cards { display: flex; flex-direction: column; gap: 10px; }
+  .radio-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.15s;
+  }
+  .radio-card:hover { border-color: var(--accent2); }
+  .radio-card.selected { border-color: var(--accent); background: rgba(200,168,255,0.05); }
+  .radio-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .radio-card.selected .radio-dot {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .radio-dot-inner {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #0d0d12;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .radio-card.selected .radio-dot-inner { opacity: 1; }
+  .radio-text { flex: 1; }
+  .radio-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .radio-desc { font-size: 12px; color: var(--text3); line-height: 1.5; }
+
+  /* Members grid */
+  .members-grid { display: flex; flex-direction: column; gap: 10px; }
+  .member-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .member-name {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .leader-badge {
+    font-size: 10px;
+    background: rgba(200,168,255,0.15);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-weight: 500;
+  }
+  .status-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .status-tab {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: none;
+    color: var(--text2);
+    font-family: inherit;
+  }
+  .status-tab:hover { border-color: var(--accent2); }
+  .status-tab:active { transform: scale(0.96); transition: transform 0.05s; }
+  .status-tab.s-normal.selected { background: rgba(111,207,151,0.28); border-color: var(--success); color: var(--success); font-weight: 600; box-shadow: 0 0 8px rgba(111,207,151,0.2); }
+  .status-tab.s-class.selected { background: rgba(242,201,76,0.28); border-color: var(--warning); color: var(--warning); font-weight: 600; box-shadow: 0 0 8px rgba(242,201,76,0.2); }
+  .status-tab.s-absent.selected { background: rgba(235,87,87,0.28); border-color: var(--danger); color: var(--danger); font-weight: 600; box-shadow: 0 0 8px rgba(235,87,87,0.2); }
+
+  .class-info-box {
+    margin-top: 10px;
+    padding: 12px;
+    background: rgba(242,201,76,0.05);
+    border: 1px solid rgba(242,201,76,0.2);
+    border-radius: 8px;
+    display: none;
+  }
+  .class-info-box.visible { display: block; }
+  .class-info-box input {
+    margin-bottom: 8px;
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .class-info-box input:last-child { margin-bottom: 0; }
+
+  /* CTA button */
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent2), #6b4db8);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+    background: linear-gradient(135deg, #52b788, #40916c);
+    box-shadow: 0 0 0 3px rgba(111,207,151,0.35);
+    transition: background 0s, box-shadow 0.1s;
+  }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 4px;
+    display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  /* ── ADMIN SCREEN ── */
+  #screen-admin { padding: 0; }
+  .admin-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .admin-title { font-size: 15px; font-weight: 500; }
+  .admin-badge {
+    font-size: 11px;
+    background: rgba(200,168,255,0.15);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+  .admin-logout {
+    margin-left: auto;
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .admin-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  .admin-body { padding: 24px; }
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-num { font-size: 28px; font-weight: 500; color: var(--accent); }
+  .stat-label { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: none;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(200,168,255,0.05); }
+
+  .team-cards-admin { display: flex; flex-direction: column; gap: 12px; }
+  .team-card-admin {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    transition: border-color 0.15s;
+  }
+  .team-card-admin:hover { border-color: var(--border2); }
+  .team-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+  .team-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .team-name-admin { font-size: 15px; font-weight: 500; }
+  .team-song { font-size: 12px; color: var(--text3); }
+  .team-status-badge {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .badge-ok { background: rgba(111,207,151,0.15); color: var(--success); }
+  .badge-partial { background: rgba(242,201,76,0.15); color: var(--warning); }
+  .badge-bad { background: rgba(235,87,87,0.15); color: var(--danger); }
+  .badge-pending { background: rgba(160,156,192,0.15); color: var(--text3); }
+
+  .team-detail { display: none; border-top: 1px solid var(--border); padding-top: 12px; }
+  .team-detail.open { display: block; }
+  .member-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 13px;
+  }
+  .member-status-row + .member-status-row { border-top: 1px solid var(--border); }
+  .ms-name { color: var(--text2); }
+  .ms-status { font-size: 12px; font-weight: 500; }
+  .ms-ok { color: var(--success); }
+  .ms-class { color: var(--warning); }
+  .ms-absent { color: var(--danger); }
+  .ms-class-info { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .team-note {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.6;
+  }
+  .team-compensation {
+    margin-top: 8px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .comp-label { color: var(--text3); }
+  .comp-value { color: var(--warning); font-weight: 500; }
+
+  .no-submit { color: var(--text3); font-size: 13px; font-style: italic; text-align: center; padding: 20px; }
+
+  /* ── LOGIN SCREEN ── */
+  #screen-login {
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(139,111,212,0.15) 0%, transparent 60%);
+  }
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 36px;
+    width: 100%;
+    max-width: 360px;
+  }
+  .login-title { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .login-sub { font-size: 13px; color: var(--text3); margin-bottom: 28px; }
+  .login-input { margin-bottom: 12px; }
+  .login-error {
+    color: var(--danger);
+    font-size: 12px;
+    margin-bottom: 10px;
+    display: none;
+  }
+
+  /* ── SUCCESS SCREEN ── */
+  #screen-success {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .success-box { text-align: center; max-width: 360px; }
+  .success-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(111,207,151,0.15);
+    border: 2px solid var(--success);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 20px;
+  }
+  .success-title { font-size: 22px; font-weight: 500; margin-bottom: 8px; }
+  .success-sub { font-size: 14px; color: var(--text3); line-height: 1.6; margin-bottom: 24px; }
+  .btn-ghost {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    border-radius: 10px;
+    padding: 10px 24px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-ghost:active { background: rgba(200,168,255,0.12); border-color: var(--accent); color: var(--accent); }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  .submit-count-hint { font-size: 12px; color: var(--text3); text-align: center; margin-top: 8px; }
+
+  .compensation-section { display: none; margin-top: 20px; }
+  .compensation-section.visible { display: block; }
+
+  .section-divider {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 24px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Export */
+  .export-btn {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    margin-left: 8px;
+  }
+  .export-btn:hover { border-color: var(--success); color: var(--success); }
+
+  /* Admin view tabs */
+  .admin-view-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+  }
+  .admin-view-tab {
+    padding: 7px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: none;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .admin-view-tab:hover { border-color: var(--accent2); color: var(--text); }
+  .admin-view-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(200,168,255,0.06); }
+  .admin-view-tab:active { background: rgba(200,168,255,0.12); }
+
+  /* Person view */
+  .person-card-admin {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  .person-card-admin.has-conflict { border-color: rgba(242,201,76,0.5); }
+  .person-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .person-name-admin { font-size: 15px; font-weight: 500; flex: 1; }
+  .person-group-count { font-size: 12px; color: var(--text3); flex-shrink: 0; }
+  .conflict-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+    background: rgba(242,201,76,0.15);
+    color: var(--warning);
+    flex-shrink: 0;
+  }
+  .person-group-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    gap: 12px;
+  }
+  .pg-group-name { color: var(--text2); }
+  .pg-song-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .pg-status-col { text-align: right; flex-shrink: 0; }
+  .ms-class-detail { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* Custom Select */
+  .custom-select { position: relative; }
+  .custom-select-trigger {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+    min-height: 46px;
+  }
+  .custom-select-trigger:hover { border-color: var(--accent2); }
+  .custom-select-trigger:active { background: var(--surface2); }
+  .custom-select.open .custom-select-trigger {
+    border-color: var(--accent);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .cso-placeholder { color: var(--text3); font-size: 14px; }
+  .custom-select-selected-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .custom-select-selected-song { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .custom-select-arrow {
+    color: var(--text3);
+    font-size: 11px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .custom-select.open .custom-select-arrow { transform: rotate(180deg); }
+  .custom-select-options {
+    position: absolute;
+    top: 100%;
+    left: 0; right: 0;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-top: none;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    display: none;
+    z-index: 200;
+    max-height: 260px;
+    overflow-y: auto;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  }
+  @keyframes dropdownOpen {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .custom-select.open .custom-select-options {
+    display: block;
+    animation: dropdownOpen 0.15s ease-out;
+  }
+  .custom-select-option {
+    padding: 11px 16px;
+    cursor: pointer;
+    transition: background 0.1s;
+    border-bottom: 1px solid var(--border);
+  }
+  .custom-select-option:last-child { border-bottom: none; }
+  .custom-select-option:hover { background: rgba(200,168,255,0.08); }
+  .custom-select-option.selected { background: rgba(200,168,255,0.06); }
+  .cso-name { font-size: 14px; color: var(--text); font-weight: 500; }
+  .cso-song { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .custom-select-option.selected .cso-name { color: var(--accent); }
+  .custom-select-option.selected .cso-song { color: var(--accent2); }
+
+  /* Field validation */
+  input.field-error {
+    border-color: var(--danger) !important;
+    background: rgba(235,87,87,0.04) !important;
+  }
+  input.field-error:focus { border-color: var(--danger) !important; }
+  .class-info-required {
+    font-size: 11px;
+    color: var(--warning);
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="home-logo">FJU PLANET 2026</div>
+  <div class="home-sub">成果發表 · 出席回報系統</div>
+  <div class="home-cards">
+    <div class="home-card" onclick="showScreen('screen-form')">
+      <div class="home-card-icon">📋</div>
+      <div class="home-card-title">填寫回報表</div>
+      <div class="home-card-desc">各組派一名成員填寫</div>
+    </div>
+    <div class="home-card" onclick="showScreen('screen-login')">
+      <div class="home-card-icon">🔐</div>
+      <div class="home-card-title">後台查看</div>
+      <div class="home-card-desc">主辦方專屬入口</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen">
+  <div class="login-box">
+    <div class="login-title">後台登入</div>
+    <div class="login-sub">限主辦成員使用</div>
+    <div class="field-block">
+      <label class="field-label">密碼</label>
+      <div class="login-input">
+        <input type="password" id="admin-pw" placeholder="輸入管理密碼" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <div id="login-error" class="login-error">密碼錯誤，請再試一次</div>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">進入後台</button>
+    <div style="margin-top:12px;text-align:center;">
+      <button class="btn-ghost" onclick="showScreen('screen-home')">← 返回</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORM -->
+<div id="screen-form" class="screen">
+  <div class="form-header">
+    <button class="form-header-back" onclick="showScreen('screen-home')">← 返回</button>
+    <span class="form-header-title" id="form-header-text">選擇組別</span>
+    <div class="form-progress" id="form-progress">
+      <div class="progress-dot active" id="dot-0"></div>
+      <div class="progress-dot" id="dot-1"></div>
+      <div class="progress-dot" id="dot-2"></div>
+      <div class="progress-dot" id="dot-3"></div>
+    </div>
+  </div>
+  <div class="form-body">
+
+    <!-- Step 0: 選組別 -->
+    <div class="form-step active" id="step-0">
+      <div class="step-title">你是哪一組？</div>
+      <div class="step-hint">請選擇你的組別，每組限填寫兩次（第二次會覆蓋第一次）</div>
+      <div class="field-block">
+        <div class="custom-select" id="group-select-wrap">
+          <div class="custom-select-trigger" onclick="toggleGroupDropdown()">
+            <div id="group-select-display"><span class="cso-placeholder">— 請選擇你的組別 —</span></div>
+            <span class="custom-select-arrow">▾</span>
+          </div>
+          <div class="custom-select-options" id="group-select-options"></div>
+        </div>
+        <div id="group-count-hint" class="submit-count-hint"></div>
+      </div>
+      <button class="btn-primary" id="btn-step0" onclick="goStep(1)" disabled>下一步 →</button>
+    </div>
+
+    <!-- Step 1: 成員狀態 -->
+    <div class="form-step" id="step-1">
+      <div class="step-title">各成員出席狀態</div>
+      <div class="step-hint" id="step1-hint">請為每位成員選擇出席狀態</div>
+      <div class="members-grid" id="members-grid"></div>
+      <div class="error-msg" id="err-members">請為所有成員選擇狀態</div>
+      <div class="error-msg" id="err-class-info">有課需協調的成員，請填寫完整課程資訊（課程名稱、教授姓名、教授信箱）</div>
+      <div style="margin-top:24px;">
+        <button class="btn-primary" onclick="goStep(2)">下一步 →</button>
+        <div style="margin-top:8px;text-align:center;">
+          <button class="btn-ghost" onclick="goStep(0)" style="font-size:13px;">← 上一步</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: 賠償方案 (conditional) -->
+    <div class="form-step" id="step-2">
+      <div class="step-title">賠償方案</div>
+      <div class="step-hint" id="step2-hint">有成員不克出席，請選擇處理方式</div>
+      <div class="radio-cards" id="comp-options">
+        <div class="radio-card" onclick="selectComp(this, 'cancel')" data-val="cancel">
+          <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+          <div class="radio-text">
+            <div class="radio-title">整團取消，申請服裝賠償</div>
+            <div class="radio-desc">本組退出成果發表，並依規定申請服裝費用賠償</div>
+          </div>
+        </div>
+        <div class="radio-card" onclick="selectComp(this, 'perform')" data-val="perform">
+          <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+          <div class="radio-text">
+            <div class="radio-title">照常演出，補償未出席人員服裝</div>
+            <div class="radio-desc">本組照常參加，針對無法出席的成員另行補償服裝費用</div>
+          </div>
+        </div>
+      </div>
+      <div class="error-msg" id="err-comp">請選擇一個方案</div>
+      <div style="margin-top:24px;">
+        <button class="btn-primary" onclick="goStep(3)">下一步 →</button>
+        <div style="margin-top:8px;text-align:center;">
+          <button class="btn-ghost" onclick="goStep(1)" style="font-size:13px;">← 上一步</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: 想說的話 -->
+    <div class="form-step" id="step-3">
+      <div class="step-title">還有什麼想說的？</div>
+      <div class="step-hint">選填。有任何補充說明、特殊情況或需要主辦協助的事，都可以寫在這裡</div>
+      <div class="field-block">
+        <textarea id="note-text" placeholder="例如：X 成員有補課可能，確認後會再通知…" style="min-height:120px;"></textarea>
+      </div>
+      <button class="btn-primary" onclick="submitForm()">送出回報 ✓</button>
+      <div style="margin-top:8px;text-align:center;">
+        <button class="btn-ghost" onclick="goStepBack3()" style="font-size:13px;">← 上一步</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="screen-success" class="screen">
+  <div class="success-box">
+    <div class="success-icon">✓</div>
+    <div class="success-title">回報成功！</div>
+    <div class="success-sub" id="success-msg">已收到你的回報，謝謝配合。<br>如需修改請再填寫一次（最多兩次）。</div>
+    <button class="btn-ghost" onclick="resetForm()">← 返回首頁</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="screen-admin" class="screen">
+  <div class="admin-header">
+    <div class="admin-title">後台管理</div>
+    <div class="admin-badge" id="admin-response-count">0 / 27 組已回報</div>
+    <button class="export-btn" onclick="exportCSV()">匯出 CSV</button>
+    <button class="admin-logout" onclick="adminLogout()">登出</button>
+  </div>
+  <div class="admin-body">
+    <div class="admin-stats">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-ok">0</div>
+        <div class="stat-label">全員出席</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-partial" style="color:var(--warning)">0</div>
+        <div class="stat-label">有狀況</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-pending" style="color:var(--text3)">0</div>
+        <div class="stat-label">尚未回報</div>
+      </div>
+    </div>
+    <div class="admin-view-tabs">
+      <button class="admin-view-tab active" onclick="switchAdminView('teams',this)">組別視角</button>
+      <button class="admin-view-tab" onclick="switchAdminView('persons',this)">個人總覽</button>
+    </div>
+    <div id="view-teams">
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterTeams('all', this)">全部</button>
+        <button class="filter-btn" onclick="filterTeams('submitted', this)">已回報</button>
+        <button class="filter-btn" onclick="filterTeams('pending', this)">未回報</button>
+        <button class="filter-btn" onclick="filterTeams('issues', this)">有狀況</button>
+      </div>
+      <div class="team-cards-admin" id="admin-team-list"></div>
+    </div>
+    <div id="view-persons" style="display:none;">
+      <div id="admin-person-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_PASSWORD = 'alfie950701';
+
+const TEAMS = [
+  { id:'ADP', name:'ADP', song:'One more time', members:['張佳甯','潘宣伊','廖思淇','許珈瑩','周采緹'] },
+  { id:'Aespa_BM', name:'Aespa', song:'Black mamba', members:['黃愷晴','曾加恩','王立穎','黃千穎'] },
+  { id:'XG', name:'XG', song:'mascara', members:['黃愷晴','廖思淇','潘宣伊','許珈瑩','藍婷鈺','鄭欣瑜','王怡晴'] },
+  { id:'Gp999', name:'Gp999', song:'Snake', members:['黃愷晴','張婷婷','顏若雅','王立穎','王怡晴','黃千穎','沈姿議'] },
+  { id:'Twice', name:'Twice', song:'What is love', members:['黃愷晴','呂亮儀','張婷婷','曾加恩','許珈瑩','周采緹','李均庭','潘宣伊','王立穎'] },
+  { id:'AOA', name:'AOA', song:'Come see me', members:['許珈瑩','廖思淇','詹家玹','喻祺雅','李均庭'] },
+  { id:'seventeen', name:'seventeen', song:'god of music', members:['潘宣伊','廖思淇','張佳甯','顏若雅','許珈瑩','王怡晴','李均庭','葉馥甄','鄭欣瑜','林義翔','郭鈺嬅','王立穎'] },
+  { id:'NMIXX', name:'NMIXX', song:'Blue Valentine', members:['許辰妍','陳思妤','郭恬聿','俞映辰','陳妍安','李佳襄'] },
+  { id:'Meovv', name:'Meovv', song:'body', members:['詹家玹','黃愷晴','顏若雅','黃千穎','蔡秉軒'] },
+  { id:'Babymonster', name:'Babymonster', song:'Psycho', members:['詹家玹','喻祺雅','陳思妤','許辰妍','張可沁','江家妤'] },
+  { id:'NCT_DREAM', name:'NCT DREAM', song:'beat it up', members:['顏若雅','張佳甯','王語薰','林宸鈺','張可沁','林義翔','蘇晏琳'] },
+  { id:'aespa_Arma', name:'aespa', song:'Armageddon', members:['陳思妤','蔡秉軒','吳沛蓁','畢詠姐'] },
+  { id:'ITZY', name:'ITZY', song:'kiss&tell', members:['廖思淇','詹家玹','許辰妍','喻祺雅','張瑋棻'] },
+  { id:'GFRIEND', name:'GFRIEND', song:'Me gustas tu', members:['簡心言','張可沁','卓子涵','趙家蓁','游翔傑','林芊妤'] },
+  { id:'Izxone', name:'Iz*one', song:'rumor', members:['鄭欣瑜','藍婷鈺','張瑋棻','蕭承萱','游昕穎'] },
+  { id:'IVE_XOXZ', name:'IVE', song:'XOXZ', members:['游昕穎','邱千郡','卓子涵','徐于緊','辛彩薰','張芸榛'] },
+  { id:'fromis9', name:'fromis_9', song:'LIKE YOU BETTER', members:['張可沁','徐于緊','簡心言','羅筠臻','曾加恩'] },
+  { id:'IVE_ELEVEN', name:'IVE', song:'ELEVEN', members:['賴亞恩','邱千郡','辛彩薰','李佳襄','張瑋棻','王亞祺'] },
+  { id:'IVE_RH', name:'IVE', song:'Rebel Heart', members:['江家妤','辛彩薰','吳沛蓁','邱千郡','王亞暄','林芊妤'] },
+  { id:'aespa_whip', name:'aespa', song:'whiplash', members:['蕭承萱','李品儀','鄧芷涵','王曼睿'] },
+  { id:'RIIZE', name:'RIIZE', song:'bag bad back', members:['葉曉億','王語薰','羅筠臻','張佳甯','吳芯瑀','莊心慈'] },
+  { id:'Boynextdoor', name:'Boynextdoor', song:'Hollywood Action', members:['張瑋棻','王語薰','張芸榛','蔡秉軒','謝佩珊','張佳甯','張瑋棻'] },
+  { id:'boynextdoor2', name:'boynextdoor', song:'123 78', members:['陳妍安','魏席恩','謝佩珊','鍾侑恩','江家妤','朱芷芸'] },
+  { id:'izna', name:'izna', song:'SIGN', members:['陳思妤','吳芷彤','李品儀','呂尚哲','羅芷慈','蔡京樺'] },
+  { id:'EXO', name:'EXO', song:'The eve', members:['林義翔','蕭承宣','藍婷鈺','鄭欣瑜','周采緹','梁宇岑','顏若雅'] },
+  { id:'txt', name:'txt', song:'upside down kiss', members:['潘宣伊','鍾侑恩','李均庭','郭鈺嬅','蘇晏琳'] },
+  { id:'aespa_RM', name:'aespa', song:'rich man', members:['朱芷芸','謝昀蓁','王羿涵','林志凌'] },
+];
+
+const LEADERS = {
+  'ADP':'張佳甯','Aespa_BM':'黃愷晴','XG':'黃愷晴','Gp999':'黃愷晴',
+  'Twice':'黃愷晴','AOA':'許珈瑩','seventeen':'潘宣伊','NMIXX':'許辰妍',
+  'Meovv':'詹家玹','Babymonster':'詹家玹','NCT_DREAM':'顏若雅','aespa_Arma':'陳思妤',
+  'ITZY':'廖思淇','GFRIEND':'簡心言','Izxone':'鄭欣瑜','IVE_XOXZ':'游昕穎',
+  'fromis9':'張可沁','IVE_ELEVEN':'賴亞恩','IVE_RH':'江家妤','aespa_whip':'蕭承萱',
+  'RIIZE':'葉曉億','Boynextdoor':'張瑋棻','boynextdoor2':'陳妍安','izna':'陳思妤',
+  'EXO':'林義翔','txt':'潘宣伊','aespa_RM':'朱芷芸'
+};
+
+let responses = {};
+let currentGroup = null;
+let memberStatuses = {};
+let selectedComp = null;
+let currentStep = 0;
+let hasAbsent = false;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function initGroupSelect() {
+  const options = document.getElementById('group-select-options');
+  TEAMS.forEach(t => {
+    const opt = document.createElement('div');
+    opt.className = 'custom-select-option';
+    opt.dataset.val = t.id;
+    opt.innerHTML = `<div class="cso-name">${t.name}</div><div class="cso-song">${t.song}</div>`;
+    opt.addEventListener('click', () => selectGroup(t.id, t.name, t.song));
+    options.appendChild(opt);
+  });
+  document.addEventListener('click', e => {
+    if (!document.getElementById('group-select-wrap')?.contains(e.target)) closeGroupDropdown();
+  });
+}
+
+function toggleGroupDropdown() {
+  document.getElementById('group-select-wrap').classList.toggle('open');
+}
+
+function closeGroupDropdown() {
+  document.getElementById('group-select-wrap')?.classList.remove('open');
+}
+
+function selectGroup(val, name, song) {
+  const display = document.getElementById('group-select-display');
+  display.innerHTML = `<div class="custom-select-selected-name">${name}</div><div class="custom-select-selected-song">${song}</div>`;
+  document.querySelectorAll('#group-select-options .custom-select-option').forEach(opt => {
+    opt.classList.toggle('selected', opt.dataset.val === val);
+  });
+  closeGroupDropdown();
+  currentGroup = TEAMS.find(t => t.id === val);
+  const btn = document.getElementById('btn-step0');
+  const hint = document.getElementById('group-count-hint');
+  const count = responses[val] ? 1 : 0;
+  if (count >= 2) {
+    btn.disabled = true;
+    hint.textContent = '⚠️ 此組已達最大填寫次數（2次）';
+  } else {
+    btn.disabled = false;
+    hint.textContent = count === 1 ? '⚠️ 此組已填寫過一次，再次送出將覆蓋舊資料' : '';
+  }
+}
+
+function buildMembersGrid() {
+  const grid = document.getElementById('members-grid');
+  grid.innerHTML = '';
+  memberStatuses = {};
+  const group = currentGroup;
+  const leader = LEADERS[group.id];
+  group.members.forEach((m, idx) => {
+    const key = `${group.id}_${idx}`;
+    memberStatuses[key] = null;
+    const row = document.createElement('div');
+    row.className = 'member-row';
+    const isLeader = m === leader;
+    row.innerHTML = `
+      <div class="member-name">
+        ${m}
+        ${isLeader ? '<span class="leader-badge">組長</span>' : ''}
+      </div>
+      <div class="status-tabs">
+        <button class="status-tab s-normal" onclick="setStatus('${m}','normal',this.parentNode,'${key}')">正常出席</button>
+        <button class="status-tab s-class" onclick="setStatus('${m}','class',this.parentNode,'${key}')">有課需協調</button>
+        <button class="status-tab s-absent" onclick="setStatus('${m}','absent',this.parentNode,'${key}')">不克出席</button>
+      </div>
+      <div class="class-info-box" id="class-box-${key}">
+        <div class="class-info-required">以下欄位必填，用於協調課程出席</div>
+        <input type="text" placeholder="課程名稱 *" id="course-${key}" oninput="this.classList.remove('field-error')" />
+        <input type="text" placeholder="授課教授姓名 *" id="prof-${key}" oninput="this.classList.remove('field-error')" />
+        <input type="email" placeholder="授課教授信箱 *" id="email-${key}" oninput="this.classList.remove('field-error')" />
+      </div>
+    `;
+    grid.appendChild(row);
+  });
+}
+
+function setStatus(member, status, tabsContainer, key) {
+  memberStatuses[key] = status;
+  tabsContainer.querySelectorAll('.status-tab').forEach(t => t.classList.remove('selected'));
+  const cls = status === 'normal' ? 's-normal' : status === 'class' ? 's-class' : 's-absent';
+  tabsContainer.querySelector('.' + cls).classList.add('selected');
+  const box = document.getElementById('class-box-' + key);
+  if (box) box.className = 'class-info-box' + (status === 'class' ? ' visible' : '');
+}
+
+function goStep(n) {
+  if (n === 1) {
+    if (!currentGroup) return;
+    buildMembersGrid();
+  }
+  if (n === 2) {
+    const errMembers = document.getElementById('err-members');
+    const errClassInfo = document.getElementById('err-class-info');
+    const allSet = Object.values(memberStatuses).every(v => v !== null);
+    if (!allSet) { errMembers.classList.add('visible'); errClassInfo.classList.remove('visible'); return; }
+    errMembers.classList.remove('visible');
+    let classIncomplete = false;
+    currentGroup.members.forEach((m, idx) => {
+      const mk = `${currentGroup.id}_${idx}`;
+      if (memberStatuses[mk] === 'class') {
+        const course = document.getElementById('course-'+mk);
+        const prof = document.getElementById('prof-'+mk);
+        const email = document.getElementById('email-'+mk);
+        const bad = !course?.value.trim() || !prof?.value.trim() || !email?.value.trim();
+        if (bad) classIncomplete = true;
+        if (course) course.classList.toggle('field-error', !course.value.trim());
+        if (prof) prof.classList.toggle('field-error', !prof.value.trim());
+        if (email) email.classList.toggle('field-error', !email.value.trim());
+      }
+    });
+    if (classIncomplete) { errClassInfo.classList.add('visible'); return; }
+    errClassInfo.classList.remove('visible');
+    hasAbsent = Object.values(memberStatuses).some(v => v === 'absent');
+    if (!hasAbsent) { goStep(3); return; }
+    selectedComp = null;
+    document.querySelectorAll('.radio-card').forEach(c => c.classList.remove('selected'));
+  }
+  if (n === 3) {
+    if (hasAbsent) {
+      const err = document.getElementById('err-comp');
+      if (!selectedComp) { err.classList.add('visible'); return; }
+      err.classList.remove('visible');
+    }
+  }
+  currentStep = n;
+  document.querySelectorAll('.form-step').forEach((s,i) => {
+    s.classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.progress-dot').forEach((d,i) => {
+    d.classList.toggle('active', i === n);
+    d.classList.toggle('done', i < n);
+  });
+  const titles = ['選擇組別','成員出席狀態','賠償方案','補充說明'];
+  document.getElementById('form-header-text').textContent = titles[n];
+  window.scrollTo(0,0);
+}
+
+function goStepBack3() {
+  if (hasAbsent) goStep(2); else goStep(1);
+}
+
+function selectComp(el, val) {
+  document.querySelectorAll('.radio-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedComp = val;
+}
+
+function submitForm() {
+  const group = currentGroup;
+  const key = group.id;
+  const count = responses[key] ? (responses[key].submitCount || 1) + 1 : 1;
+  
+  const membersData = group.members.map((m, idx) => {
+    const mk = `${group.id}_${idx}`;
+    const status = memberStatuses[mk];
+    const data = { name: m, status };
+    if (status === 'class') {
+      data.course = (document.getElementById('course-'+mk)||{}).value || '';
+      data.prof = (document.getElementById('prof-'+mk)||{}).value || '';
+      data.email = (document.getElementById('email-'+mk)||{}).value || '';
+    }
+    return data;
+  });
+
+  responses[key] = {
+    groupId: key,
+    groupName: group.name,
+    song: group.song,
+    members: membersData,
+    compensation: hasAbsent ? selectedComp : null,
+    note: document.getElementById('note-text').value,
+    submitCount: count,
+    submittedAt: new Date().toLocaleString('zh-TW')
+  };
+
+  document.getElementById('success-msg').innerHTML =
+    `<b>${group.name} — ${group.song}</b> 的回報已收到！<br>這是第 ${count} 次填寫${count===1?'，如需修改可再填一次':'（已達上限）'}。`;
+  showScreen('screen-success');
+}
+
+function resetForm() {
+  currentGroup = null;
+  memberStatuses = {};
+  selectedComp = null;
+  hasAbsent = false;
+  currentStep = 0;
+  const display = document.getElementById('group-select-display');
+  display.innerHTML = '<span class="cso-placeholder">— 請選擇你的組別 —</span>';
+  document.querySelectorAll('#group-select-options .custom-select-option').forEach(o => o.classList.remove('selected'));
+  closeGroupDropdown();
+  document.getElementById('note-text').value = '';
+  document.getElementById('btn-step0').disabled = true;
+  document.getElementById('group-count-hint').textContent = '';
+  document.querySelectorAll('.form-step').forEach((s,i) => s.classList.toggle('active', i===0));
+  document.querySelectorAll('.progress-dot').forEach((d,i) => {
+    d.classList.toggle('active', i===0);
+    d.classList.remove('done');
+  });
+  showScreen('screen-home');
+}
+
+function doLogin() {
+  const pw = document.getElementById('admin-pw').value;
+  const err = document.getElementById('login-error');
+  if (pw === ADMIN_PASSWORD) {
+    err.style.display = 'none';
+    document.getElementById('admin-pw').value = '';
+    renderAdmin();
+    showScreen('screen-admin');
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+function adminLogout() {
+  showScreen('screen-home');
+}
+
+function renderAdmin(filter='all') {
+  const total = TEAMS.length;
+  const submitted = Object.keys(responses).length;
+  let statOk = 0, statPartial = 0;
+
+  Object.values(responses).forEach(r => {
+    const hasIssue = r.members.some(m => m.status === 'absent' || m.status === 'class');
+    if (hasIssue) statPartial++; else statOk++;
+  });
+
+  document.getElementById('admin-response-count').textContent = `${submitted} / ${total} 組已回報`;
+  document.getElementById('stat-ok').textContent = statOk;
+  document.getElementById('stat-partial').textContent = statPartial;
+  document.getElementById('stat-pending').textContent = total - submitted;
+
+  const list = document.getElementById('admin-team-list');
+  list.innerHTML = '';
+
+  let filtered = TEAMS.filter(t => {
+    const r = responses[t.id];
+    if (filter === 'submitted') return !!r;
+    if (filter === 'pending') return !r;
+    if (filter === 'issues') return r && r.members.some(m => m.status !== 'normal');
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="no-submit">沒有符合條件的項目</div>';
+    return;
+  }
+
+  filtered.forEach(t => {
+    const r = responses[t.id];
+    const card = document.createElement('div');
+    card.className = 'team-card-admin';
+
+    let dotColor = '#6b6890';
+    let badgeClass = 'badge-pending';
+    let badgeText = '尚未回報';
+    if (r) {
+      const hasAbsent = r.members.some(m => m.status === 'absent');
+      const hasClass = r.members.some(m => m.status === 'class');
+      if (hasAbsent) { dotColor='#eb5757'; badgeClass='badge-bad'; badgeText='有人缺席'; }
+      else if (hasClass) { dotColor='#f2c94c'; badgeClass='badge-partial'; badgeText='需要協調'; }
+      else { dotColor='#6fcf97'; badgeClass='badge-ok'; badgeText='全員出席'; }
+    }
+
+    let detailHTML = '';
+    if (r) {
+      detailHTML += r.members.map(m => {
+        let sc = 'ms-ok', st = '正常出席';
+        if (m.status === 'class') { sc='ms-class'; st='有課需協調'; }
+        if (m.status === 'absent') { sc='ms-absent'; st='不克出席'; }
+        let extra = '';
+        if (m.status === 'class' && (m.course||m.prof||m.email)) {
+          extra = `<div class="ms-class-info">${m.course||''} · ${m.prof||''} · ${m.email||''}</div>`;
+        }
+        return `<div class="member-status-row"><span class="ms-name">${m.name}</span><div><span class="ms-status ${sc}">${st}</span>${extra}</div></div>`;
+      }).join('');
+      if (r.compensation) {
+        const ctext = r.compensation === 'cancel' ? '整團取消・申請服裝賠償' : '照常演出・補償未出席人員';
+        detailHTML += `<div class="team-compensation"><span class="comp-label">賠償方案：</span><span class="comp-value">${ctext}</span></div>`;
+      }
+      if (r.note) {
+        detailHTML += `<div class="team-note">💬 ${r.note}</div>`;
+      }
+      detailHTML += `<div style="font-size:11px;color:var(--text3);margin-top:8px;">填寫 ${r.submitCount} 次・${r.submittedAt}</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="team-card-header" onclick="toggleDetail(this)">
+        <div class="team-dot" style="background:${dotColor}"></div>
+        <div>
+          <div class="team-name-admin">${t.name}</div>
+          <div class="team-song">${t.song}</div>
+        </div>
+        <div class="team-status-badge ${badgeClass}">${badgeText}</div>
+      </div>
+      ${r ? `<div class="team-detail">${detailHTML}</div>` : ''}
+    `;
+    list.appendChild(card);
+  });
+}
+
+function switchAdminView(view, btn) {
+  document.querySelectorAll('.admin-view-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('view-teams').style.display = view === 'teams' ? '' : 'none';
+  document.getElementById('view-persons').style.display = view === 'persons' ? '' : 'none';
+  if (view === 'persons') renderPersonView();
+}
+
+function renderPersonView() {
+  const personMap = {};
+  Object.values(responses).forEach(r => {
+    r.members.forEach(m => {
+      if (!personMap[m.name]) personMap[m.name] = [];
+      personMap[m.name].push({
+        groupName: r.groupName,
+        song: r.song,
+        status: m.status,
+        course: m.course || '',
+        prof: m.prof || '',
+        email: m.email || ''
+      });
+    });
+  });
+
+  const container = document.getElementById('admin-person-list');
+  container.innerHTML = '';
+
+  if (Object.keys(personMap).length === 0) {
+    container.innerHTML = '<div class="no-submit">尚無任何回報資料</div>';
+    return;
+  }
+
+  const sorted = Object.entries(personMap).sort((a, b) => {
+    const aConflict = new Set(a[1].map(x => x.status)).size > 1;
+    const bConflict = new Set(b[1].map(x => x.status)).size > 1;
+    if (aConflict !== bConflict) return aConflict ? -1 : 1;
+    const aHasIssue = a[1].some(x => x.status !== 'normal');
+    const bHasIssue = b[1].some(x => x.status !== 'normal');
+    if (aHasIssue !== bHasIssue) return aHasIssue ? -1 : 1;
+    return a[0].localeCompare(b[0], 'zh-TW');
+  });
+
+  sorted.forEach(([name, groups]) => {
+    const statuses = new Set(groups.map(g => g.status));
+    const hasConflict = statuses.size > 1;
+    const hasAbsentAny = statuses.has('absent');
+    const hasClassAny = statuses.has('class');
+
+    const card = document.createElement('div');
+    card.className = 'person-card-admin' + (hasConflict ? ' has-conflict' : '');
+
+    const groupRows = groups.map(g => {
+      let sc = 'ms-ok', st = '正常出席';
+      if (g.status === 'class') { sc = 'ms-class'; st = '有課需協調'; }
+      if (g.status === 'absent') { sc = 'ms-absent'; st = '不克出席'; }
+      let classDetail = '';
+      if (g.status === 'class' && (g.course || g.prof)) {
+        classDetail = `<div class="ms-class-detail">${[g.course, g.prof].filter(Boolean).join(' · ')}</div>`;
+      }
+      return `<div class="person-group-row">
+        <div><div class="pg-group-name">${g.groupName}</div><div class="pg-song-sub">${g.song}</div></div>
+        <div class="pg-status-col"><span class="ms-status ${sc}">${st}</span>${classDetail}</div>
+      </div>`;
+    }).join('');
+
+    let badgeHTML = '';
+    if (hasConflict) badgeHTML = '<span class="conflict-badge">⚠ 狀態不一致</span>';
+    else if (hasAbsentAny) badgeHTML = '<span class="team-status-badge badge-bad">不克出席</span>';
+    else if (hasClassAny) badgeHTML = '<span class="team-status-badge badge-partial">需要協調</span>';
+    else badgeHTML = '<span class="team-status-badge badge-ok">全員正常</span>';
+
+    card.innerHTML = `
+      <div class="person-card-header">
+        <div class="person-name-admin">${name}</div>
+        <div class="person-group-count">${groups.length} 組</div>
+        ${badgeHTML}
+      </div>
+      ${groupRows}
+    `;
+    container.appendChild(card);
+  });
+}
+
+function toggleDetail(header) {
+  const detail = header.parentNode.querySelector('.team-detail');
+  if (detail) detail.classList.toggle('open');
+}
+
+function filterTeams(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAdmin(type);
+}
+
+function exportCSV() {
+  let csv = 'BOM\uFEFF組別,曲目,成員,狀態,課程,教授,信箱,賠償方案,備註,填寫時間\n';
+  TEAMS.forEach(t => {
+    const r = responses[t.id];
+    if (!r) {
+      csv += `"${t.name}","${t.song}","(未回報)","","","","","","",""\n`;
+      return;
+    }
+    r.members.forEach((m, i) => {
+      const comp = i===0 ? (r.compensation||'') : '';
+      const note = i===0 ? (r.note||'') : '';
+      const time = i===0 ? r.submittedAt : '';
+      csv += `"${t.name}","${t.song}","${m.name}","${m.status||''}","${m.course||''}","${m.prof||''}","${m.email||''}","${comp}","${note}","${time}"\n`;
+    });
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'planet2026_responses.csv';
+  a.click();
+}
+
+initGroupSelect();
+</script>
+</body>
+</html>
